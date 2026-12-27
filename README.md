@@ -1,8 +1,7 @@
 # LLIST
-Double linked List in C
-More than 80 functions.
-Running well no bug for the moment.
-currently used in 200 programs in my previous Company without any issue.
+LLIST – Advanced In-Memory Data Manipulation Library for C (Double linked List in C)
+A powerful, lightweight and generic in-memory data manipulation library for C, featuring over 110 functions, composite keys, advanced sorting, searching, set operations and data persistence.
+used professionally
 
 www.llist.fr 
 
