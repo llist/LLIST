@@ -1,18 +1,18 @@
 /*
 ** modul         : llist.c
 ** type          : 
-** version       : 1.59
-** author        : Patrice
-** last update   : 15/04/09      17:41:17
-** current date  : 16/05/25      15:42:53
-** rel/lev/br/sq : 1    59    0    0 
+** version       : 1.67
+** author        : didier
+** last update   : 26/12/27      18:05:58
+** current date  : 26/12/27      18:06:30
+** rel/lev/br/sq : 1    67    0    0 
 **
-** source file   : /MSP/D/sources/logis/sccs/Alib/s.llist.c
+** source file   : /MSP/D/sources/prod/sccs/Alib/s.llist.c
 ** SCCS_File     : s.llist.c 
 **
 */
 
-#ident  "@(#)llist.c   1.59   15/04/09   17:41:17"
+#ident  "@(#)llist.c   1.67   26/12/27   18:05:58"
 
 
 
@@ -20,7 +20,7 @@
 
 
 #ifndef _PC_
-#ident  "@(#)llist.c   1.59   15/04/09   17:41:17"
+#ident  "@(#)llist.c   1.67   26/12/27   18:05:58"
 #endif
 
 /***********************************************
@@ -37,13 +37,16 @@ NOMLIB: libw_lib.a
 /*------------------------------------------------------------------------*/
 /*                                                                        */
 /*  Cpwght :  SCHOUMACHER Patrice 95-96-97-98-99-2000-2001-2002-2003-2011 */
-/*                                                                        */
+/*                                2026 chatgpt                            */
 /*                                                  All Rights Reserved ! */
 /*                                                                        */
 /*  www.llist.fr                                                          */
-/*  http://perso.libertysurf.fr/llist/index.htm                           */
+/*                                                                        */
 /*                                                                        */
 /*------------------------------------------------------------------------*/
+/* V3.8   correction avec chatgpt _LDEL_ + syntaxe  S_IREAD  S_IRUSR      */
+/*                                                  S_IWRITE S_IWUSR      */
+/*                                                                        */
 /* V3.5   fin du PCmemcmp => mise en place comparaison typee              */
 /*        ajout du signe +/- dans lkey permet d'avoir des cles avec tri   */
 /*        different ex: 1er cle croissant 2eme decroissant                */
@@ -167,9 +170,9 @@ NOMLIB: libw_lib.a
 
 #define MAXNAME 12
 
-#define   _WLK_   ((ret == LOK) || (ret == LDEL))
-#define   _SK_    if( (ret == LDEL) && (save == sk) ) sk = (LLIST *)NULL
-#define   _LDEL_  if( ret == LDEL) ret = Cdel(p)
+#define   _WLK_     ((ret == LOK) || (ret == LDEL))
+#define   _SK_    if((ret == LDEL) && (save == sk) ) sk = (LLIST *)NULL
+#define   _LDEL_  if(ret == LDEL)  ret = Cdel(p)
 
 /*
 -------------------------------------------------------------------------
@@ -320,7 +323,7 @@ static IKL *GetadrIKL(LLIST **,int );
 static int   lfoundpos(LLIST **,LKERNEL *,void *,int );
 
 /***************************************************************/
-/** Nouvelles fct de comparaison typée                         */
+/** Nouvelles fct de comparaison typÃ©e                         */
 
 
 static int memcmp_by_typ(CLKEY *,const void *, const void *);
@@ -485,6 +488,25 @@ int invl(LLIST **p)
   return(NLD);
 }
 
+
+
+/*
+-------------------------------------------------------------------------------
+Padjt : ajout element en debut et retourne son adresse
+-------------------------------------------------------------------------------
+*/
+void *Padjt(LLIST **p,void *elmt)
+{
+
+  if( adjt(p,elmt) == LOK ) 
+     return( Pfirst(p) );
+
+return(NULL);
+}
+
+
+
+
 /*
 -----------------------------------------------------------------------------
 - ADJT: fonction qui permet d'ajouter un element en debut de liste          -
@@ -532,6 +554,20 @@ int  adjt(LLIST **p,void * elmt)
  return(NLD);
 }
 
+
+/*
+-------------------------------------------------------------------------------
+Padjq : ajout element en fin et retourne son adresse
+-------------------------------------------------------------------------------
+*/
+void *Padjq(LLIST **p,void *elmt)
+{
+
+  if( adjq(p,elmt) == LOK ) 
+     return( Plast(p) );
+
+return(NULL);
+}
 
 /*
 -----------------------------------------------------------------------------
@@ -1066,9 +1102,9 @@ static int  afficheL(LLIST **l)     /* NODE */
   LLIST *save = GetCurr(l);
 
      fprintf(SORTIE,"\n----------------------------------------");
-     fprintf(SORTIE,"\n *%6d*[%p]*** Data =[%p]  ****",abs(++_cptl_),save,save->data);
-     fprintf(SORTIE,"\n ******************* Suiv =[%p]  ****",save->suiv);
-     fprintf(SORTIE,"\n ******************* Precd=[%p]  ****",save->precd);
+     fprintf(SORTIE,"\n *%6d*[%p]*** Data =[%p]  ****",abs(++_cptl_),(void*)save,(void*)save->data);
+     fprintf(SORTIE,"\n ******************* Suiv =[%p]  ****",(void *)save->suiv);
+     fprintf(SORTIE,"\n ******************* Precd=[%p]  ****",(void*)save->precd);
 
   if(l == &_KerneL)
   {   afficheK((LKERNEL *)save->data," ** Debug LKERNEL ** ");  }
@@ -1085,10 +1121,10 @@ static void afficheK(LKERNEL *K,const char *s)       /* NODE */
 {
  double Ko;
  fprintf(SORTIE,"\n ++[ INFO INTERNE ]+++++++++++[ %s ]+++++++++++++++++++++++++++++++++",s);
- fprintf(SORTIE,"\n + Adr Liste.......= %p   ",K->adr);
- fprintf(SORTIE,"\n +     Adr first...= [%p] ",K->first);
- fprintf(SORTIE,"\n +     Adr last....= [%p] ",K->last);
- fprintf(SORTIE,"\n +     Adr current.= [%p] ",K->current);
+ fprintf(SORTIE,"\n + Adr Liste.......=  %p  ",(void*)K->adr);
+ fprintf(SORTIE,"\n +     Adr first...= [%p] ",(void*)K->first);
+ fprintf(SORTIE,"\n +     Adr last....= [%p] ",(void*)K->last);
+ fprintf(SORTIE,"\n +     Adr current.= [%p] ",(void*)K->current);
  fprintf(SORTIE,"\n +        lgr data = %d   ",K->lgr_data);
  fprintf(SORTIE,"\n +        lgr key  = %d   ",K->lgr_key);
  fprintf(SORTIE,"\n +       nbre_elmt = %d   ",K->nbre_elmt);
@@ -1096,7 +1132,7 @@ static void afficheK(LKERNEL *K,const char *s)       /* NODE */
  Ko /= 1024;
  fprintf(SORTIE,"\n +       Memory    = %.2lf Ko",Ko);
 
- fprintf(SORTIE,"\n + Adr LKEY .......= [%p] ",K->lkey);
+ fprintf(SORTIE,"\n + Adr LKEY .......= [%p] ",(void*)K->lkey);
 
  if(K->bkey == LOK )
   fprintf(SORTIE,"\n @ Clef cpx active = %d   ",K->bkey);
@@ -1177,7 +1213,10 @@ int walk_FLDL(LLIST **p,int (*fct1)(LLIST **,void *))
 		   cpt++;
 
 		   if(save->suiv == NULL)           /* permet de faire la derniere iteration */
+		   {  
 		     last = LOK;
+		     _LDEL_;
+		   }
 		   else
 		    {
 		     _SK_;
@@ -1230,7 +1269,10 @@ int walk_FLD(LLIST **p,int (*fct1)(void *))
 		cpt++;
 
 		if(save->suiv == NULL)           /* permet de faire la derniere iteration */
+		{
 		  last = LOK;
+		  _LDEL_;
+	        }
 		else
 		 {
 		  _SK_;
@@ -1279,7 +1321,10 @@ int walk_FL(LLIST **p,int (*fct1)(LLIST **))
 		cpt++;
 
 		if(save->suiv == NULL)   /* permet de faire la derniere iteration */
+		{
 		  last = LOK;
+		  _LDEL_;
+		}
 		else
 		 {
 		  _SK_;
@@ -1331,7 +1376,10 @@ int walk_LFDL(LLIST **p,int (*fct1)(LLIST **,void *))
 		{
 		 cpt++;
 		 if(save->precd == NULL) /* permet de faire la derniere iteration */
+		 {
 		   last = LOK;
+		   _LDEL_;
+		 }
 		 else
 		  {
 		    _SK_;
@@ -1383,7 +1431,10 @@ int walk_LFD(LLIST **p,int (*fct1)(void *))
 		{
 		 cpt++;
 		 if(save->precd == NULL) /* permet de faire la derniere iteration */
+		  {  
 		   last = LOK;
+		   _LDEL_;
+		  }
 		 else
 		  {
 		    _SK_;
@@ -1432,7 +1483,10 @@ int walk_LF(LLIST **p,int (*fct1)(LLIST **))
 		{
 		 cpt++;
 		 if(save->precd == NULL) /* permet de faire la derniere iteration */
+		 {
 		   last = LOK;
+		   _LDEL_;
+		 }
 		 else
 		  {
 		    _SK_;
@@ -1482,13 +1536,13 @@ static int datacompare(LLIST **l,LKERNEL *K,void *s,void *d)
 
 	      s1 = (char *)s + clkey.off;
 	      s2 = (char *)d + clkey.off;
-/*
-#ifdef _MEM_PC_
-	      ret = PCmemcmp(s1,s2,(size_t)clkey.len);
-#else
-              ret = memcmp(s1,s2,(size_t)clkey.len);
-#endif
-*/   
+
+//#ifdef _MEM_PC_
+//	      ret = PCmemcmp(s1,s2,(size_t)clkey.len);
+//#else
+//              ret = memcmp(s1,s2,(size_t)clkey.len);
+//#endif
+   
              ret = memcmp_by_typ(&clkey,s1,s2);
 
 
@@ -1693,6 +1747,64 @@ int GClast(LLIST **p,void *elmt)
 
 return(ret);
 }
+
+/*
+-------------------------------------------------------------------------------
+Permet de savoir si le curseur est le le dernier element
+-------------------------------------------------------------------------------
+*/
+int IsClast(LLIST **p) // Current == last
+{
+ int ret=LNOK;
+ LKERNEL *K;
+ LLIST *cu;
+ LLIST *la;
+
+  ret = TestList(&K,p);
+
+  if(ret == LOK)
+  {
+    la = (LLIST *)K->last;
+    cu = (LLIST *)K->current;
+    if( cu && la && (cu == la) ) 
+      return(LOK);
+  
+   return(LNOK);
+  }
+
+  return(ret);
+}
+  
+  
+  
+/*
+-------------------------------------------------------------------------------
+Permet de savoir si le curseur est sur le 1er element
+-------------------------------------------------------------------------------
+*/
+int IsCfirst(LLIST **p)
+{
+ int ret=LNOK;
+ LKERNEL *K;
+ LLIST *cu;
+ LLIST *fi;
+
+  ret = TestList(&K,p);
+
+  if(ret == LOK)
+  {
+    fi = (LLIST *)K->first;
+    cu = (LLIST *)K->current;
+    
+    if( cu && fi && (cu == fi) ) 
+      return(LOK);
+  
+   return(LNOK);
+  }
+
+ return(ret);
+}
+
 
 
 /*
@@ -1992,6 +2104,8 @@ static int kill_all(LLIST  **ker, LKERNEL *K)
    LLIST *l = GetCurr(ker);
    LLIST **p;
 
+   (void)K; // pour le warning
+
    p   = (LLIST **)(((LKERNEL*)(l->data))->adr);
 
    close_list(p);
@@ -2144,7 +2258,7 @@ Pointeur sur l'element courant
 */
 void *PCPrev(LLIST **p)
 {
-  if( Cnext(p) == LOK ) 
+  if( Cprev(p) == LOK ) 
     return( Pelmt(p) );
 
  return(NULL);
@@ -3180,10 +3294,12 @@ static int lrecopy(LLIST **s,LLIST **d,int chx,int (*fct)(LLIST **,LLIST **,void
 		   ret = fct(s,d,save->data);
 
 		 if(ret == LOK)
+		 {
 		    if( Kd->bkey == LOK )
 		       lajout(d,save->data);
 		    else
 		       adjq(d,save->data);
+                 }
 
 		 if(save->suiv == NIL) /* permet de faire la derniere iteration */
 		   last = LOK;
@@ -3444,6 +3560,22 @@ int Rrand(LLIST **p,void *elmt)
 
 /*
 -----------------------------------------------------------------------------
+- Rcut: Se positionne a l'enregistrement souhaite.                         -
+-     : retourne une copie et le supprime                                  -
+-----------------------------------------------------------------------------
+*/
+int Rcut(LLIST **p,void *elmt)
+{
+  if( Rrand(p,elmt) == LOK )
+      return( Cdel(p) );
+
+ return(LNOK);
+}
+
+
+
+/*
+-----------------------------------------------------------------------------
 - Rprev: deplace vers la gauche le curseur .                                -
 -----------------------------------------------------------------------------
 */
@@ -3559,73 +3691,78 @@ return(ret);
 */
 static int walk_list(LLIST **s,LLIST **d,LLIST **r,int del,int chx,int choix,int fnd,int (*fct)(void *))
 {
-  int cpt = 0;
-  int ret = LOK;
-  LLIST *save=*s;
-  LLIST *ss;
-  int last = LNOK;
-  int retd = LNOK;
-  LKERNEL *Ks,*Kr,*Kd=(LKERNEL *)NULL;
-  
- /* suivant les cas on prend on compte le fait d'etre vide pour la liste(d) */
+    int cpt = 0;
+    int ret = LOK;
+    LLIST *save=*s;
+    LLIST *ss;
+    int last = LNOK;
+    int retd = LNOK;
+    LKERNEL *Ks,*Kr,*Kd=(LKERNEL *)NULL;
 
- if( fnd == LNOK)
-    retd = TestList(&Kd,d);
-  else      /* on laisse faire la fct mem si la liste (d) est vide */
-   {
-     Kd = LLIST_exist(d);
-     if(Kd)
-       retd = LOK;
-     else
-       retd = LNOK;
-   }
+    /* suivant les cas on prend on compte le fait d'etre vide pour la liste(d) */
+
+    if( fnd == LNOK)
+	retd = TestList(&Kd,d);
+    else      /* on laisse faire la fct mem si la liste (d) est vide */
+    {
+	Kd = LLIST_exist(d);
+	if(Kd)
+	    retd = LOK;
+	else
+	    retd = LNOK;
+    }
 
 
-  if( TestList(&Ks,s) == LOK )
-      if( retd  == LOK )  /*  if( TestList(&Kd,d) == LOK )*/
-      {
-
-	Kr = LLIST_exist(r);
-	if(Kr)
+    if( TestList(&Ks,s) == LOK )
+	if( retd  == LOK )  /*  if( TestList(&Kd,d) == LOK )*/
 	{
-	    if( Kr->lgr_data != Ks->lgr_data || Ks->lgr_data != Kd->lgr_data )
-	       return(LNOK);
 
-	    if( del == LOK )
-		 delete_list(r);
+	    Kr = LLIST_exist(r);
+	    if(Kr)
+	    {
+		if( Kr->lgr_data != Ks->lgr_data || Ks->lgr_data != Kd->lgr_data )
+		    return(LNOK);
 
-	    ss = GetCurK(Ks);
+		if( del == LOK )
+		    delete_list(r);
 
-	    do {
-		 if(fct)
-		   ret = fct(save->data);
+		ss = GetCurK(Ks);
 
-		 if(ret == LOK )
-		   if( Crand(d,save->data) == chx )
-		      if( Crand(r,save->data) == choix )
-			      if( Ks->bkey == LOK )
-			      {
-			       lajout(r,save->data);
-			       cpt++;
-			      }
-			      else
-			      {
-				adjq(r,save->data);
-				cpt++;
-			      }
+		do {
+		    if(fct)
+			ret = fct(save->data);
 
+		    if(ret == LOK )
+		    {
+			if( Crand(d,save->data) == chx )
+			{
+			    if( Crand(r,save->data) == choix )
+			    {
+				if( Ks->bkey == LOK )
+				{
+				    lajout(r,save->data);
+				    cpt++;
+				}
+				else
+				{
+				    adjq(r,save->data);
+				    cpt++;
+				}
+			    }
+			}
+		    }
 		    if(save->suiv == NULL || ret == LSTOP ) /* permet de faire la derniere iteration */
-		       last = LOK;
+			last = LOK;
 		    else
-		      save = save->suiv;
+			save = save->suiv;
 
 		} while(last == LNOK);
 
-	    SetCurK(Ks,ss);
-	    return(cpt);
+		SetCurK(Ks,ss);
+		return(cpt);
+	    }
 	}
-     }
- return(LNOK);
+    return(LNOK);
 }
 
 /*
@@ -3750,8 +3887,10 @@ int lcount(LLIST **p,void *d)
  int    cpt;
  int    ret;
 
-   if( lgrl(p) == 0 ) /* si la liste est vide */
-    return( 0 );
+    if( lgrl(p) == 0 ) /* si la liste est vide */
+    {
+       return(0);
+    }
 
     ret = TestListelmt(&K,p,d);
 
@@ -4328,7 +4467,8 @@ int   FtoLandLtoF(LLIST **p,char *path,int fct,int chx)
       if(fct == 0 )
       {
 	if( K->nbre_elmt > 0  )   /* Pushllist */
-	  mfp=open(path,O_RDWR|O_CREAT,S_IWRITE|S_IREAD);
+	  //mfp=open(path,O_RDWR|O_CREAT,S_IWRITE|S_IREAD);
+	  mfp=open(path,O_RDWR|O_CREAT|O_TRUNC,S_IWUSR|S_IRUSR);
 	else
 	  return(-100);
       }
@@ -4438,9 +4578,10 @@ int walk_sameD(LLIST **p,void *d,int (*fct1)(void *))
 		   if(save->suiv == NULL) /* permet de faire la derniere iteration */
 		     last = LOK;
 		   else
+		   {
 		     save = save->suiv;
-
 		     SetCurK(K,save);
+		   }
 		}
 
 	     }while((last == LNOK) && (ret == LOK));
@@ -4788,7 +4929,7 @@ static int memDOUBLE(CLKEY *pclkey,const void *s1, const void *s2)
 
    if( pclkey && s1 && s2)
    {
-      len = pclkey->len / LDOUBLE;
+      len = pclkey->len / LLDOUBLE;
 
 
       for(off=0 ;off < len ; off++)
@@ -4845,7 +4986,7 @@ static int memFLOAT(CLKEY *pclkey,const void *s1, const void *s2)
 
    if( pclkey && s1 && s2)
    {
-      len = pclkey->len / LFLOAT;
+      len = pclkey->len / LLFLOAT;
 
 
       for(off=0 ;off < len ; off++)
@@ -4901,7 +5042,7 @@ static int memLONG(CLKEY *pclkey,const void *s1, const void *s2)
 
    if( pclkey && s1 && s2)
    {
-      len = pclkey->len / LLONG;
+      len = pclkey->len / LLLONG;
 
 
       for(off=0 ;off < len ; off++)
@@ -4955,7 +5096,7 @@ static int memSHORT(CLKEY *pclkey,const void *s1, const void *s2)
 
    if( pclkey && s1 && s2)
    {
-      len = pclkey->len / LSHORT;
+      len = pclkey->len / LLSHORT;
 
 
       for(off=0 ;off < len ; off++)
@@ -5010,7 +5151,7 @@ static int memINT(CLKEY *pclkey,const void *s1, const void *s2)
 
    if( pclkey && s1 && s2)
    {
-      len = pclkey->len / LINT;
+      len = pclkey->len / LLINT;
 
 
       for(off=0 ;off < len ; off++)
@@ -5122,10 +5263,10 @@ int lmvctol(LLIST **p)
       if( cu ) 
       {
            if( K->nbre_elmt == 1 ) 
-              return(LNOK);
+              return(LOK);
 
            if( cu == (LLIST *)K->last)
-	      return(LNOK);
+	      return(LOK);
 
             if( adjq(p,cu->data) == LOK ) 
 	      return(Cdel(p));
@@ -5160,10 +5301,10 @@ int lmvctof(LLIST **p)
       if( cu ) 
       {
            if( K->nbre_elmt == 1 ) 
-              return(LNOK);
+              return(LOK);
 
            if( cu == (LLIST *)K->first)
-	      return(LNOK);
+	      return(LOK);
 
             if( adjt(p,cu->data) == LOK ) 
 	      return(Cdel(p));
@@ -5253,7 +5394,7 @@ int FCprev(LLIST **p)
 
 /*
 -------------------------------------------------------------------------------
-Deplace vers la gauche le curseur en fct de la clé si on trouve
+Deplace vers la gauche le curseur en fct de la clÃ© si on trouve
 -------------------------------------------------------------------------------
 */
 int FCnextw(LLIST **p,void *d)
@@ -5268,7 +5409,7 @@ return(LNOK);
 
 /*
 -------------------------------------------------------------------------------
-Deplace vers la droite le curseur en fct de la clé si on trouve
+Deplace vers la droite le curseur en fct de la clÃ© si on trouve
 -------------------------------------------------------------------------------
 */
 int FCprevw(LLIST **p,void *d)
@@ -5284,7 +5425,7 @@ return(LNOK);
 
 /*
 -------------------------------------------------------------------------------
-Permet de savoir si le curseur courant est placé
+Permet de savoir si le curseur courant est placÃ©
 -------------------------------------------------------------------------------
 */
 int ForeachListTestw(LLIST **p,void *d)
@@ -5306,7 +5447,7 @@ return(LNOK);
 
 /*
 -------------------------------------------------------------------------------
-Permet de savoir si le curseur courant est placé et retourne le pointeur sur data
+Permet de savoir si le curseur courant est placÃ© et retourne le pointeur sur data
 -------------------------------------------------------------------------------
 */
 void *ForeachListTestwp(LLIST **p,void *d)
