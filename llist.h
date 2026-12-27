@@ -1,13 +1,13 @@
 /*
 ** modul         : llist.h
 ** type          : 
-** version       : 1.91
+** version       : 1.100
 ** author        : patrice
-** last update   : 15/07/03      14:07:44
-** current date  : 16/05/25      15:42:49
-** rel/lev/br/sq : 1    91    0    0 
+** last update   : 26/12/27      17:57:56
+** current date  : 26/12/27      18:06:21
+** rel/lev/br/sq : 1    100    0    0 
 **
-** source file   : /MSP/D/sources/logis/sccs/incl/s.llist.h
+** source file   : /MSP/D/sources/prod/sccs/incl/s.llist.h
 ** SCCS_File     : s.llist.h 
 **
 */
@@ -16,8 +16,8 @@
 /*  <LLIST.h>                                                             */
 /*                                                                        */
 /*  Copyright SCHOUMACHER Patrice 95-96-97-98-99-Y2K+Y2K1+Y2K2+Y2K3       */
-/*                                                                        */
-/*  V3.40                                         All Rights Reserved !   */
+/*                        2026_chatgpt                                    */
+/*  V3.46                                         All Rights Reserved !   */
 /*                                                                        */
 /* www.llist.fr.st  ou  http://perso.libertysurf.fr/llist/index.htm       */
 /* ou http://llist.chez.tiscali.fr/index.htm                              */
@@ -49,7 +49,7 @@
 /* Pour UNIX  */
 /*------------*/
 
-#ident   "@(#)llist.h   1.91   15/07/03   14:07:44"
+#ident   "@(#)llist.h   1.100   26/12/27   17:57:56"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -68,8 +68,8 @@
 #endif
 
 
-#ifndef __LIST_T__
-#define __LIST_T__
+#ifndef LLIST_H_INCLUDED
+#define LLIST_H_INCLUDED
 
 /*
 -----------------------------------------------------------------------------
@@ -77,13 +77,13 @@
 -----------------------------------------------------------------------------
 */
 
-#define   LCHAR    sizeof(char)
-#define   LSHORT   sizeof(short)
-#define   LINT     sizeof(int)
-#define   LDOUBLE  sizeof(double)
-#define   LFLOAT   sizeof(float)
-#define   LLONG    sizeof(long)
-#define   LPTR     sizeof(void *)
+#define   LLCHAR    sizeof(char)
+#define   LLSHORT   sizeof(short)
+#define   LLINT     sizeof(int)
+#define   LLDOUBLE  sizeof(double)
+#define   LLFLOAT   sizeof(float)
+#define   LLLONG    sizeof(long)
+#define   LLPTR     sizeof(void *)
 
 
 
@@ -201,7 +201,9 @@ extern "C" {
        int lsuppw(LLIST **,void *);
        int lsupp(LLIST **,void *);
        int adjq(LLIST **,void *);
+       void *Padjq(LLIST **,void *);
        int adjt(LLIST **,void *);
+       void *Padjt(LLIST **,void *);
        int lad_round(LLIST **,void *);
 
        int corps(LLIST **);
@@ -240,7 +242,7 @@ extern "C" {
        int Rrand(LLIST **,void *);
        int Rfirst(LLIST **,void *);
        int Rlast(LLIST **,void *);
-
+       int Rcut(LLIST **,void *);
 
        int Rnextw(LLIST **,void *);
 
@@ -278,11 +280,13 @@ extern "C" {
        int  GCfirst(LLIST **,void *);
        int  GClast(LLIST **,void *);
       
-       int lmvctof(LLIST **); // move current to first
-       int lmvctol(LLIST **); //              to last 
+       int IsClast(LLIST **); // Current == last 
+       int IsCfirst(LLIST **);
 
+       int lmvctol(LLIST **);//move cursor to last 
+       int lmvctof(LLIST **);//move cursor to first
 
-       // Fcts dediées a foreach ------------------------------
+       // Fcts dediÃ©es a foreach ------------------------------
        int ForeachListTest(LLIST **,void *,int);
        void *ForeachListTestp(LLIST **,int);
        int ForeachListTestw(LLIST **,void *);
@@ -303,7 +307,7 @@ extern "C" {
 REDECLARATION de NOMS de FONCTIONS
 ------------------------------------------------------------------------------
 */
-// Pouquoi je n'y ai pas pensé avant ????
+// Pouquoi je n'y ai pas pensÃ© avant ????
 // 22/02/2014  Merci jansson 
 #define llist_foreach(L,d)  for( GCfirst(L,d)   ; ForeachListTest(L,d,WFL)==LOK     ;FCnext(L))
 #define llist_foreachp(L,d) for( (d=PCfirst(L)) ; (d=ForeachListTestp(L,WFL))!=NULL ;FCnext(L))
@@ -317,7 +321,7 @@ REDECLARATION de NOMS de FONCTIONS
 
 #define llist_iforeachw(L,d)     for( GLASTWC(L,d,LOK,LOK)  ; ForeachListTestw(L,d)==LOK         ;FCprevw(L,d))
 #define llist_iforeachpw(L,d,p)  for( GLASTWC(L,d,LOK,LOK)  ; (p=ForeachListTestwp(L,d)) !=NULL  ;FCprevw(L,d))
-
+#define PCurrent(a) Pelmt(a) 
 
 
 //
